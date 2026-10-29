@@ -64,3 +64,8 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .nav-link-active { background:rgba(255,255,255,.13); color:#fff; box-shadow:inset 2px 0 #e6ae78; }
 .metric-card { min-height:174px; }
 ::selection { background:#c5dbce; color:#173f35; }
+.skip-link { position:fixed; left:1rem; top:1rem; z-index:100; transform:translateY(-180%); border-radius:.75rem; background:#173f35; padding:.75rem 1rem; color:white; font-size:.875rem; font-weight:600; transition:transform .65s cubic-bezier(.16,1,.3,1); }
+.skip-link:focus { transform:translateY(0); }
+:where(a,button,[tabindex="0"]):focus-visible { outline:3px solid #a4552f; outline-offset:3px; }
+.hero-video { pointer-events:none; }
+@media (forced-colors: active) { :where(a,button,[tabindex="0"]):focus-visible { outline:2px solid Highlight; } }

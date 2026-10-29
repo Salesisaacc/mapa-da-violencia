@@ -17,10 +17,17 @@ const destinations = [
 
 export function CinematicIntro() {
   const root = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useLayoutEffect(() => {
     const node = root.current;
-    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!node) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const video = videoRef.current;
+    void video?.play().catch(() => {});
+    if (reduceMotion.matches) {
+      return;
+    }
 
     const ctx = gsap.context(() => {
       const hero = node.querySelector(".cinematic-hero");
@@ -59,6 +66,7 @@ export function CinematicIntro() {
           loop
           playsInline
           preload="metadata"
+          ref={videoRef}
           poster="https://images.pexels.com/videos/4766262/pictures/preview-0.jpg"
           aria-hidden="true"
         >
@@ -68,14 +76,14 @@ export function CinematicIntro() {
         <div className="absolute left-6 top-8 flex items-center gap-3 text-xs font-semibold uppercase tracking-[.22em] text-white/75 sm:left-10 lg:left-16">
           <span className="size-2 rounded-full bg-[#d7a16e]" /> MAPA DA VIOLÊNCIA <span className="text-white/35">/</span> OBSERVATÓRIO
         </div>
-        <div className="hero-copy max-w-5xl">
+        <div className="hero-copy mx-auto max-w-5xl text-center">
           <p className="mb-6 text-[11px] font-semibold uppercase tracking-[.24em] text-[#e2bb92] sm:text-xs">Brasil e Maranhão · segurança pública em dados</p>
           <h1 className="hero-heading text-[clamp(3.4rem,10.2vw,9rem)] font-medium leading-[.88] tracking-[-.075em]">
             <span className="hero-line block">Mapa da</span>
             <span className="hero-line block text-white/65">Violência.</span>
           </h1>
-          <div className="mt-8 flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between">
-            <p className="max-w-md text-sm leading-6 text-white/70 sm:text-base sm:leading-7">Um panorama nacional e um recorte dedicado ao Maranhão, com dados de homicídios e feminicídios apresentados com contexto e respeito às pessoas por trás de cada registro.</p>
+          <div className="mt-8 flex flex-col items-center gap-7">
+            <p className="mx-auto max-w-2xl text-sm leading-6 text-white/70 sm:text-base sm:leading-7">Um panorama nacional e um recorte dedicado ao Maranhão, com dados de homicídios e feminicídios apresentados com contexto e respeito às pessoas por trás de cada registro.</p>
             <Link href="#painel" className="inline-flex w-fit items-center gap-3 rounded-full border border-white/35 px-5 py-3 text-sm text-white transition-colors hover:border-white hover:bg-white/10">
               Explorar dados <ArrowRight className="size-4" />
             </Link>
