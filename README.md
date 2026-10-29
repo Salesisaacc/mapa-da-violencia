@@ -10,7 +10,9 @@ Projeto acadêmico de ponta a ponta: frontend em Next.js com shadcn/ui e Tailwin
 - [20º Anuário Brasileiro de Segurança Pública 2026 — FBSP](https://forumseguranca.org.br/wp-content/uploads/2026/07/anuario-2026.pdf): série nacional atualizada para homicídios dolosos e feminicídios de 2024 e 2025; registra 32.914 vítimas de homicídio doloso e 1.571 vítimas de feminicídio em 2025.
 - [19º Anuário Brasileiro de Segurança Pública 2025 — FBSP](https://forumseguranca.org.br/wp-content/uploads/2025/07/anuario-2025.pdf): série nacional de 2023 usada como ponto anterior; a tabela nacional de feminicídios do Anuário 2026 fornece a série histórica revisada, incluindo 2023.
 
-Os arquivos `backend/data/violencia_ma.csv` e `backend/data/violencia_brasil.csv` mantêm as áreas separadas. Para o Brasil, 2023 usa o Anuário 2025 e 2024–2025 usam a edição 2026; para o Maranhão, 2023 usa o FBSP e 2024–2025 a SSP-MA. Como os valores de 2023 são de uma edição anterior, a leitura da tendência nacional mais recente deve priorizar 2024–2025. No Maranhão, a comparação anual também usa apenas 2024–2025, da mesma fonte. No FBSP, homicídios dolosos incluem feminicídios, portanto essas categorias não devem ser somadas. O dado parcial estadual de 2026 fica separado da série anual. Contagens absolutas não são taxas populacionais.
+Os arquivos `backend/data/violencia_ma.csv` e `backend/data/violencia_brasil.csv` mantêm as áreas separadas e guardam, em cada linha, a fonte, o link para a publicação e o grupo de comparação. Para o Brasil, 2023 usa o Anuário 2025 e 2024–2025 usam a edição 2026; para o Maranhão, 2023 usa o FBSP e 2024–2025 a SSP-MA. Use **Série completa** para manter 2023 como contexto ou **Comparar 2024–2025** para comparar anos da mesma série. A tabela permite alternar Brasil/Maranhão e exportar a seleção, inclusive os metadados da fonte.
+
+No FBSP, homicídios dolosos incluem feminicídios, portanto essas categorias não devem ser somadas. O dado parcial estadual de feminicídios de janeiro a maio de 2026 fica separado da série anual. Contagens absolutas não são taxas populacionais e não permitem comparar territórios de tamanhos diferentes sem denominadores populacionais.
 
 ## Executar localmente
 
@@ -26,6 +28,8 @@ uvicorn main:app --reload
 
 API Maranhão: `http://localhost:8000/api/series` · API Brasil: `http://localhost:8000/api/brasil/series` · documentação interativa: `http://localhost:8000/docs`.
 
+As respostas das rotas de série incluem território, período disponível, data de revisão e notas metodológicas. A API valida anos, contagens e referências antes de disponibilizar os CSVs. Em produção, defina `CORS_ORIGINS` como uma lista de origens separadas por vírgula (por exemplo, `https://painel.exemplo.com`).
+
 ### Frontend
 
 Em outro terminal (com Node.js e pnpm instalados):
@@ -39,6 +43,27 @@ pnpm dev
 Abra `http://localhost:3000`. Para mudar o endereço da API, defina `NEXT_PUBLIC_API_URL` antes de iniciar o frontend.
 
 Os componentes de interface ficam em `frontend/components/ui/`; `frontend/components.json` guarda as configurações do shadcn/ui. A página principal usa esses componentes locais e Tailwind para montar o painel.
+
+### Verificações automatizadas
+
+Com a API parada, rode os testes unitários no diretório `backend`:
+
+```powershell
+cd backend
+.venv\Scripts\python.exe -m pytest -q
+```
+
+Os testes de navegador iniciam o Next.js e simulam respostas das rotas, para verificar filtros, tabelas, exportação e layout móvel:
+
+```powershell
+cd frontend
+pnpm install
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+Também é possível conferir a compilação de produção com `pnpm build`.
+O GitHub Actions executa os testes da API, o build do frontend e os testes de navegador em pushes e pull requests para `main`.
 
 ### Movimento e ferramentas de desenvolvimento
 
