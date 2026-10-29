@@ -1,4 +1,4 @@
-ano,uf,estado,homicidios,feminicidios,fonte
-2023,MA,Maranhão,1767,47,"FBSP, Anuário Brasileiro de Segurança Pública 2024; Feminicídios em 2023"
-2024,MA,Maranhão,1913,69,"SSP-MA, balanço anual 2025"
-2025,MA,Maranhão,1814,50,"SSP-MA, atualização anual publicada em maio de 2026"
+ano,uf,estado,homicidios,feminicidios,fonte,fonte_url,grupo_comparacao
+2023,MA,Maranhão,1767,47,"FBSP, Anuário Brasileiro de Segurança Pública 2024; Feminicídios em 2023",https://forumseguranca.org.br/wp-content/uploads/2024/07/anuario-2024.pdf,FBSP-2024
+2024,MA,Maranhão,1913,69,"SSP-MA, balanço anual 2025",https://www.ssp.ma.gov.br/maranhao-reduz-indices-de-violencia-com-queda-nos-homicidios-feminicidios-latrocinios-e-roubos/,SSP-MA-2025
+2025,MA,Maranhão,1814,50,"SSP-MA, atualização anual publicada em maio de 2026",https://www.ssp.ma.gov.br/maranhao-fortalece-seguranca-publica-com-investimentos-historicos-mais-de-35-mil-promocoes-e-centenas-de-obras-entregues-e-em-execucao/,SSP-MA-2025
