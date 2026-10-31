@@ -125,8 +125,8 @@ function MetricCard({
           <span
             className={`grid size-11 shrink-0 place-items-center rounded-2xl ${
               accent === "forest"
-                ? "bg-[#e5efe9] text-[#245b49]"
-                : "bg-[#f8e8e3] text-[#b74c38]"
+                ? "bg-[#fae8df] text-[#a33b2f]"
+                : "bg-[#f6e1e5] text-[#86283a]"
             }`}
           >
             {icon}
@@ -139,8 +139,8 @@ function MetricCard({
               variant="outline"
               className={`gap-1 border-0 px-2 py-1 font-medium ${
                 isUp
-                  ? "bg-[#f9e7e3] text-[#a13d30]"
-                  : "bg-[#e7f2ea] text-[#2b684e]"
+                  ? "bg-[#f6e1e5] text-[#86283a]"
+                  : "bg-[#fae8df] text-[#87571f]"
               }`}
             >
               {isUp ? (
@@ -166,18 +166,22 @@ function MetricCard({
 function AnnualChart({ rows, field, color }: { rows: Row[]; field: MetricKey; color: string }) {
   const data = rows.map((row) => ({ ...row, total: row[field] }));
   return (
-    <div className="h-[230px] w-full">
+    <div className="w-full">
+      <div className="mb-1 flex items-center gap-2 text-[11px] text-muted-foreground"><span className="size-2 rounded-full" style={{ background: color }} />Ano mais recente em destaque</div>
+      <div className="h-[250px] sm:h-[270px]">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart accessibilityLayer data={data} margin={{ top: 24, right: 16, bottom: 0, left: -8 }}>
-          <CartesianGrid stroke="#e8ebe6" strokeDasharray="3 5" vertical={false} />
+        <BarChart accessibilityLayer data={data} margin={{ top: 26, right: 16, bottom: 0, left: -8 }}>
+          <CartesianGrid stroke="#eadfd8" strokeDasharray="3 5" vertical={false} />
           <XAxis dataKey="ano" axisLine={false} tickLine={false} tick={{ fill: "#59665e", fontSize: 12, fontWeight: 600 }} dy={10} />
           <YAxis axisLine={false} tickLine={false} tick={{ fill: "#8a938d", fontSize: 10 }} width={48} tickFormatter={number} />
-          <Tooltip cursor={{ fill: "#f3f5f1" }} formatter={(value) => [number(Number(value)), "vítimas"]} labelFormatter={(label) => `Ano ${label}`} contentStyle={{ border: "1px solid #e1e6e0", borderRadius: 12, boxShadow: "0 8px 28px rgba(25, 52, 40, .08)", fontSize: 12 }} />
+          <Tooltip cursor={{ fill: "#f4ece6" }} formatter={(value) => [number(Number(value)), "vítimas"]} labelFormatter={(label) => `Ano ${label}`} contentStyle={{ border: "1px solid #e8ddd5", borderRadius: 12, boxShadow: "0 8px 28px rgba(25, 52, 40, .08)", fontSize: 12 }} />
           <Bar dataKey="total" radius={[9, 9, 3, 3]} maxBarSize={64} fill={color} isAnimationActive={false}>
             <LabelList dataKey="total" position="top" formatter={(value) => number(Number(value))} style={{ fill: "#42534a", fontSize: 11, fontWeight: 700 }} />
+            {data.map((row, index) => <Cell key={row.ano} fill={color} fillOpacity={index === data.length - 1 ? 1 : 0.48} />)}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
+      </div>
     </div>
   );
 }
@@ -213,12 +217,12 @@ export default function Home() {
     metric === "homicidios"
       ? {
           title: "Homicídios",
-          color: "#2b6b53",
+          color: "#c14d35",
           description: "Ocorrências registradas por ano",
         }
       : {
           title: "Feminicídio",
-          color: "#c95b45",
+          color: "#86283a",
           description: "Ocorrências registradas por ano",
         };
 
@@ -263,7 +267,7 @@ export default function Home() {
       <a href="#painel" className="skip-link">Pular para os dados</a>
       <CinematicIntro />
       <div className="lg:grid lg:grid-cols-[246px_minmax(0,1fr)]">
-      <aside className="sidebar sticky top-0 hidden h-svh w-[246px] flex-col bg-[#173f35] px-5 py-6 text-white lg:flex">
+      <aside className="sidebar sticky top-0 hidden h-svh w-[246px] flex-col bg-[#39242a] px-5 py-6 text-white lg:flex">
         <a href="#inicio" className="flex items-center gap-3 px-2">
           <span className="grid size-10 place-items-center rounded-2xl bg-white/10 text-white">
             <Shield className="size-5" strokeWidth={1.8} />
@@ -299,13 +303,13 @@ export default function Home() {
 
         <div className="mt-auto rounded-2xl border border-white/10 bg-white/[0.06] p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-white/85">
-            <MapPin className="size-3.5 text-[#e6ae78]" /> Maranhão, Brasil
+            <MapPin className="size-3.5 text-[#f0a24b]" /> Maranhão, Brasil
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-white/50">
             Indicadores públicos para leitura e pesquisa.
           </p>
         <div role="status" aria-live="polite" className="mt-4 flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-white/75">
-            <span className={`size-1.5 rounded-full ${error ? "bg-[#e28b79]" : loading ? "bg-[#e6ae78]" : "bg-[#88c29a]"}`} />
+            <span className={`size-1.5 rounded-full ${error ? "bg-[#f08a75]" : loading ? "bg-[#f0a24b]" : "bg-[#d9a37e]"}`} />
             {error ? "API indisponível" : loading ? "conectando API" : "API conectada"}
           </div>
         </div>
@@ -326,7 +330,7 @@ export default function Home() {
           </div>
           <div className="ml-auto flex items-center gap-3">
             <Badge role="status" aria-live="polite" variant="outline" className={`gap-1.5 border-0 ${error ? "bg-[#fae9e6] text-[#a13d30]" : "bg-[#eef5f0] text-[#2a674f]"}`}>
-              <span className={`size-1.5 rounded-full ${error ? "bg-[#b74c38]" : "bg-[#438565]"}`} />
+              <span className={`size-1.5 rounded-full ${error ? "bg-[#86283a]" : "bg-[#bd7552]"}`} />
               {error ? "API indisponível" : loading ? "Conectando" : "API online"}
             </Badge>
             <Button
@@ -352,17 +356,17 @@ export default function Home() {
         </header>
 
         <nav className="flex gap-1 overflow-x-auto border-b border-border/70 bg-background px-4 py-2 lg:hidden" aria-label="Navegação da página">
-          <a href="#inicio" className="shrink-0 rounded-lg bg-[#e5efe9] px-3 py-2 text-xs font-medium text-[#285d48]">Visão geral</a>
+          <a href="#inicio" className="shrink-0 rounded-lg bg-[#f5e7df] px-3 py-2 text-xs font-medium text-[#8b332f]">Visão geral</a>
           <a href="#brasil" className="shrink-0 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted">Brasil</a>
           <a href="#serie" className="shrink-0 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted">Série histórica</a>
           <a href="#dados" className="shrink-0 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted">Dados por ano</a>
           <a href="#metodologia" className="shrink-0 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted">Metodologia</a>
         </nav>
 
-        <main id="inicio" className="mx-auto max-w-[1320px] px-5 pb-12 sm:px-8 lg:px-10">
+        <main id="inicio" className="mx-auto max-w-[1280px] px-5 pb-16 sm:px-8 lg:px-12">
           <section id="painel" className="pt-9 sm:pt-11">
             <div className="flex flex-wrap items-center justify-center gap-2 text-center">
-              <Badge className="border-0 bg-[#e5efe9] text-[#2d644e] hover:bg-[#e5efe9]">
+              <Badge className="border-0 bg-[#f5e7df] text-[#8b332f] hover:bg-[#f5e7df]">
                 SEGURANÇA PÚBLICA
               </Badge>
               <span className="text-xs text-muted-foreground">·</span>
@@ -370,8 +374,8 @@ export default function Home() {
             </div>
             <div className="mt-4 flex flex-col items-center justify-center gap-5 text-center">
               <div className="w-full">
-                <h1 className="mx-auto max-w-3xl text-3xl font-semibold tracking-[-0.045em] text-[#1b3028] sm:text-4xl lg:text-[2.75rem]">
-                  Mapa da <span className="text-[#6b8d7b]">Violência.</span>
+                <h1 className="mx-auto max-w-3xl text-3xl font-semibold tracking-[-0.045em] text-[#382326] sm:text-4xl lg:text-[2.75rem]">
+                  Mapa da <span className="text-[#b84b3a]">Violência.</span>
                 </h1>
                 <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-[15px]">
                   Consulte um panorama nacional e uma área dedicada aos registros do Maranhão.
@@ -401,7 +405,7 @@ export default function Home() {
           ) : (
             <>
               <section aria-label="Indicadores principais do Maranhão" className="mt-8">
-                <div className="mb-3 flex items-center gap-2"><Badge className="border-0 bg-[#e5efe9] text-[#2d644e]">MARANHÃO</Badge><span className="text-xs text-muted-foreground">Indicadores estaduais · {latest?.ano}</span></div>
+                <div className="mb-3 flex items-center gap-2"><Badge className="border-0 bg-[#f5e7df] text-[#8b332f]">MARANHÃO</Badge><span className="text-xs text-muted-foreground">Indicadores estaduais · {latest?.ano}</span></div>
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <MetricCard
                   title="Homicídios"
@@ -421,32 +425,32 @@ export default function Home() {
                   icon={<HeartCrack className="size-5" />}
                   accent="coral"
                 />
-                <Card className="metric-card border-border/80 bg-[#eaf0eb] shadow-sm md:col-span-2 xl:col-span-1">
+                <Card className="metric-card border-[#efd9ce] bg-[#f8eee8] shadow-sm md:col-span-2 xl:col-span-1">
                   <CardContent className="flex h-full min-h-[170px] flex-col justify-between p-5 sm:p-6">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#53685d]">
+                      <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#86605a]">
                         Recorte territorial
                       </p>
-                      <span className="grid size-11 place-items-center rounded-2xl bg-white/80 text-[#426c57]">
+                      <span className="grid size-11 place-items-center rounded-2xl bg-white/80 text-[#a9513c]">
                         <MapPin className="size-5" />
                       </span>
                     </div>
                     <div>
-                      <p className="text-3xl font-semibold tracking-[-0.05em] text-[#234b39]">MA</p>
-                      <p className="mt-1 text-sm text-[#52665b]">Maranhão · série estadual</p>
+                      <p className="text-3xl font-semibold tracking-[-0.05em] text-[#762b33]">MA</p>
+                      <p className="mt-1 text-sm text-[#705c57]">Maranhão · série estadual</p>
                     </div>
-                    <p className="text-xs text-[#708177]">Período disponível: {rows[0]?.ano ?? "—"}–{latest?.ano ?? "—"}</p>
+                    <p className="text-xs text-[#806f69]">Período disponível: {rows[0]?.ano ?? "—"}–{latest?.ano ?? "—"}</p>
                   </CardContent>
                 </Card>
                 </div>
               </section>
 
-              <section id="brasil" className="mt-8 scroll-mt-24" aria-label="Série nacional do Brasil">
-                <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-                  <div><Badge className="border-0 bg-[#e9edf6] text-[#40527c]">BRASIL</Badge><h2 className="mt-3 text-2xl font-semibold tracking-[-0.04em] text-[#1b3028]">Panorama nacional</h2><p className="mt-1 text-sm text-muted-foreground">Série nacional do FBSP · 2023–2025</p></div>
+              <section id="brasil" className="mt-12 scroll-mt-24" aria-label="Série nacional do Brasil">
+                <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                  <div><Badge className="border-0 bg-[#f1e9e5] text-[#65434a]">BRASIL</Badge><h2 className="mt-3 text-3xl font-medium tracking-[-0.04em] text-[#382326] sm:text-[2.1rem]">Panorama nacional</h2><p className="mt-2 text-sm text-muted-foreground">Série nacional do FBSP · 2023–2025</p></div>
                   <span className="text-xs text-muted-foreground">Dados de homicídio incluem feminicídios</span>
                 </div>
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-white px-4 py-3">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-white px-5 py-4 shadow-[0_2px_12px_rgba(65,38,32,.035)]">
                   <p className="text-xs leading-5 text-muted-foreground">Escolha o intervalo. A série completa mantém 2023 como contexto; a comparação homogênea usa apenas 2024–2025.</p>
                   <div className="flex gap-2" role="group" aria-label="Período dos gráficos do Brasil">
                     <Button size="sm" variant={periodView === "completa" ? "default" : "outline"} aria-pressed={periodView === "completa"} onClick={() => setPeriodView("completa")}>Série completa</Button>
@@ -455,19 +459,19 @@ export default function Home() {
                 </div>
                 <div className="grid gap-5 xl:grid-cols-2">
                   {[
-                    { title: "Homicídios dolosos", field: "homicidios" as const, color: "#405b8d", unit: "vítimas" },
-                    { title: "Feminicídios", field: "feminicidios" as const, color: "#bd5542", unit: "vítimas" },
+                    { title: "Homicídios dolosos", field: "homicidios" as const, color: "#c14d35", unit: "vítimas" },
+                    { title: "Feminicídios", field: "feminicidios" as const, color: "#86283a", unit: "vítimas" },
                   ].map((item) => (
-                    <Card key={item.field} data-testid={`br-chart-${item.field}`} className="border-border/80 shadow-sm">
-                      <CardHeader className="px-5 pb-1 pt-5 sm:px-6"><CardTitle className="text-base font-semibold">{item.title} · Brasil</CardTitle><CardDescription>Contagem anual de vítimas registradas</CardDescription></CardHeader>
+                    <Card key={item.field} data-testid={`br-chart-${item.field}`} className="border-border/80 shadow-[0_4px_20px_rgba(65,38,32,.045)]">
+                      <CardHeader className="px-5 pb-1 pt-6 sm:px-7"><CardTitle className="text-lg font-medium">{item.title} · Brasil</CardTitle><CardDescription>Contagem anual de vítimas registradas</CardDescription></CardHeader>
                       <CardContent className="px-4 pb-4 pt-3 sm:px-6"><AnnualChart rows={visibleBrazilRows} field={item.field} color={item.color} /><p className="border-t border-border/70 pt-3 text-xs text-muted-foreground">Fonte por ano na tabela · FBSP · contagens absolutas</p></CardContent>
                     </Card>
                   ))}
                 </div>
               </section>
 
-              <section id="serie" className="mt-10 scroll-mt-24">
-                <div className="mb-4"><Badge className="border-0 bg-[#e5efe9] text-[#2d644e]">MARANHÃO · RECORTE ESTADUAL</Badge><h2 className="mt-3 text-2xl font-semibold tracking-[-0.04em] text-[#1b3028]">Série histórica do Maranhão</h2><p className="mt-1 text-sm text-muted-foreground">Indicadores estaduais apresentados separadamente do panorama nacional.</p></div>
+              <section id="serie" className="mt-14 scroll-mt-24">
+                <div className="mb-5"><Badge className="border-0 bg-[#f5e7df] text-[#8b332f]">MARANHÃO · RECORTE ESTADUAL</Badge><h2 className="mt-3 text-3xl font-medium tracking-[-0.04em] text-[#382326] sm:text-[2.1rem]">Série histórica do Maranhão</h2><p className="mt-2 text-sm text-muted-foreground">Indicadores estaduais apresentados separadamente do panorama nacional.</p></div>
                 <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(260px,0.75fr)]">
                 <Card className="overflow-hidden border-border/80 shadow-sm">
                   <CardHeader className="flex flex-col gap-4 border-b border-border/70 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -506,7 +510,7 @@ export default function Home() {
                     <div data-testid="ma-chart" className="h-[260px] w-full sm:h-[300px]">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart accessibilityLayer data={chartRows} margin={{ top: 24, right: 18, bottom: 0, left: -8 }}>
-                          <CartesianGrid stroke="#e8ebe6" strokeDasharray="3 5" vertical={false} />
+                          <CartesianGrid stroke="#eadfd8" strokeDasharray="3 5" vertical={false} />
                           <XAxis
                             dataKey="ano"
                             axisLine={false}
@@ -522,11 +526,11 @@ export default function Home() {
                             tickFormatter={number}
                           />
                           <Tooltip
-                            cursor={{ fill: "#f3f5f1" }}
+                            cursor={{ fill: "#f4ece6" }}
                             formatter={(value) => [number(Number(value)), "ocorrências"]}
                             labelFormatter={(label) => `Ano ${label}`}
                             contentStyle={{
-                              border: "1px solid #e1e6e0",
+                              border: "1px solid #e8ddd5",
                               borderRadius: 12,
                               boxShadow: "0 8px 28px rgba(25, 52, 40, .08)",
                               fontSize: 12,
@@ -567,13 +571,13 @@ export default function Home() {
                           label: "Homicídios",
                           before: previous?.homicidios,
                           after: latest?.homicidios,
-                          color: "#2b6b53",
+                          color: "#c14d35",
                         },
                         {
                           label: "Feminicídio",
                           before: previous?.feminicidios,
                           after: latest?.feminicidios,
-                          color: "#c95b45",
+                          color: "#86283a",
                         },
                       ].map((item) => {
                         const change =
@@ -642,17 +646,17 @@ export default function Home() {
                       {tableRows.map((row) => (
                         <article key={row.ano} className="rounded-2xl border border-border/70 bg-white p-4 shadow-sm">
                           <div className="mb-4 flex items-center justify-between border-b border-border/60 pb-3">
-                            <span className="text-lg font-semibold tracking-tight text-[#1b3028]">{row.ano}</span>
+                            <span className="text-lg font-semibold tracking-tight text-[#382326]">{row.ano}</span>
                             <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-medium text-muted-foreground">{row.grupo_comparacao}</span>
                           </div>
                           <div className="grid grid-cols-2 gap-3">
-                            <div className="rounded-xl bg-[#edf3ef] p-3">
-                              <p className="text-[10px] font-semibold uppercase leading-4 tracking-[.08em] text-[#50715e]">Homicídios</p>
-                              <p className="mt-2 text-xl font-semibold tabular-nums tracking-tight text-[#245b49]">{number(row.homicidios)}</p>
+                            <div className="rounded-xl bg-[#fae8df] p-3">
+                              <p className="text-[10px] font-semibold uppercase leading-4 tracking-[.08em] text-[#9b5140]">Homicídios</p>
+                              <p className="mt-2 text-xl font-semibold tabular-nums tracking-tight text-[#a33b2f]">{number(row.homicidios)}</p>
                             </div>
-                            <div className="rounded-xl bg-[#fbefeb] p-3">
-                              <p className="text-[10px] font-semibold uppercase leading-4 tracking-[.08em] text-[#9d6254]">Feminicídio</p>
-                              <p className="mt-2 text-xl font-semibold tabular-nums tracking-tight text-[#b74c38]">{number(row.feminicidios)}</p>
+                            <div className="rounded-xl bg-[#f6e1e5] p-3">
+                              <p className="text-[10px] font-semibold uppercase leading-4 tracking-[.08em] text-[#86283a]">Feminicídio</p>
+                              <p className="mt-2 text-xl font-semibold tabular-nums tracking-tight text-[#86283a]">{number(row.feminicidios)}</p>
                             </div>
                           </div>
                           <a href={row.fonte_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline">Fonte: {row.fonte} <ExternalLink className="size-3.5" /></a>
@@ -663,19 +667,19 @@ export default function Home() {
                       <table className="w-full min-w-[620px] border-collapse text-left text-sm">
                         <caption className="sr-only">Contagem anual de homicídios e feminicídios em {tableState}</caption>
                         <thead>
-                          <tr className="border-y border-border/70 bg-[#f7f8f6] text-[10px] font-semibold uppercase tracking-[.12em] text-muted-foreground">
+                          <tr className="border-y border-border/70 bg-[#faf5f0] text-[10px] font-semibold uppercase tracking-[.12em] text-muted-foreground">
                             <th scope="col" className="w-[18%] px-6 py-4">Ano</th>
-                            <th scope="col" className="px-6 py-4 text-right"><span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-[#2b6b53]" />Homicídios</span></th>
-                            <th scope="col" className="px-6 py-4 text-right"><span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-[#c95b45]" />Feminicídio</span></th>
+                            <th scope="col" className="px-6 py-4 text-right"><span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-[#c14d35]" />Homicídios</span></th>
+                            <th scope="col" className="px-6 py-4 text-right"><span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-[#86283a]" />Feminicídio</span></th>
                             <th scope="col" className="w-[32%] px-6 py-4 text-right">Fonte e comparabilidade</th>
                           </tr>
                         </thead>
                         <tbody>
                           {tableRows.map((row, index) => (
-                            <tr key={row.ano} className={`border-b border-border/60 transition-colors last:border-0 hover:bg-[#f7f9f7] ${index % 2 ? "bg-[#fcfcfb]" : "bg-white"}`}>
-                              <th scope="row" className="px-6 py-5 text-left font-semibold text-[#1b3028]">{row.ano}</th>
-                              <td className="px-6 py-5 text-right font-semibold tabular-nums text-[#245b49]">{number(row.homicidios)}</td>
-                              <td className="px-6 py-5 text-right font-semibold tabular-nums text-[#b74c38]">{number(row.feminicidios)}</td>
+                            <tr key={row.ano} className={`border-b border-border/60 transition-colors last:border-0 hover:bg-[#fff8f3] ${index % 2 ? "bg-[#fffdfa]" : "bg-white"}`}>
+                              <th scope="row" className="px-6 py-5 text-left font-semibold text-[#382326]">{row.ano}</th>
+                              <td className="px-6 py-5 text-right font-semibold tabular-nums text-[#a33b2f]">{number(row.homicidios)}</td>
+                              <td className="px-6 py-5 text-right font-semibold tabular-nums text-[#86283a]">{number(row.feminicidios)}</td>
                               <td className="px-6 py-5 text-right text-xs text-muted-foreground"><a href={row.fonte_url} target="_blank" rel="noreferrer" className="underline decoration-border underline-offset-4 hover:text-primary">{row.fonte}</a><span className="mt-1 block text-[10px]">Série {row.grupo_comparacao}</span></td>
                             </tr>
                           ))}
@@ -700,7 +704,7 @@ export default function Home() {
                       <div className="mt-4 rounded-xl border border-[#e9dcc9] bg-white/80 p-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="text-xs font-semibold text-foreground">Prévia de feminicídios · jan–mai/2026</p>
-                          <Badge variant="outline" className="border-0 bg-[#e7f2ea] text-[#2b684e]">−33,3%</Badge>
+                          <Badge variant="outline" className="border-0 bg-[#fae8df] text-[#a33b2f]">−33,3%</Badge>
                         </div>
                         <p className="mt-1.5 text-xs leading-5 text-muted-foreground">16 registros, ante 24 no mesmo período de 2025. Este recorte parcial fica separado da série anual.</p>
                       </div>
