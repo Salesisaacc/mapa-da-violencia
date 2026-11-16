@@ -75,7 +75,7 @@ export function CinematicIntro() {
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(28,10,14,.82)_0%,rgba(28,10,14,.45)_52%,rgba(28,10,14,.38)_100%),linear-gradient(0deg,rgba(28,10,14,.72),transparent_72%)]" />
         <div className="absolute left-6 top-7 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.2em] text-white/75 sm:left-10 sm:top-9 lg:left-16">
           <span className="grid size-8 place-items-center rounded-full border border-white/25 bg-white/10 text-[#f0a24b]">M</span>
-          MAPA DA VIOLÊNCIA <span className="text-white/35">/</span> OBSERVATÓRIO
+          MAPA DA VIOLÊNCIA
         </div>
         <div className="hero-copy mx-auto max-w-5xl text-center">
           <p className="mb-7 inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.24em] text-[#f2ba82] sm:text-xs"><span className="h-px w-7 bg-[#f0a24b]/70" />Brasil e Maranhão · segurança pública em dados<span className="h-px w-7 bg-[#f0a24b]/70" /></p>
@@ -84,9 +84,9 @@ export function CinematicIntro() {
             <span className="hero-line hero-line-accent block">Violência.</span>
           </h1>
           <div className="mt-8 flex flex-col items-center gap-7">
-            <p className="mx-auto max-w-2xl text-sm leading-7 text-white/78 sm:text-base sm:leading-8">Um panorama nacional e um recorte dedicado ao Maranhão, com dados apresentados com contexto e respeito às pessoas por trás de cada registro.</p>
+          <p className="mx-auto max-w-2xl text-sm leading-7 text-white/78 sm:text-base sm:leading-8">Homicídios e feminicídios no Brasil e no Maranhão, reunidos a partir de fontes públicas e apresentados com contexto.</p>
             <Link href="#painel" className="inline-flex min-h-12 w-fit items-center gap-3 rounded-full bg-[#f0a24b] px-6 py-3 text-sm font-semibold text-[#321b1d] shadow-[0_8px_32px_rgba(0,0,0,.2)] transition-colors hover:bg-[#f6b665]">
-              Explorar os dados <ArrowRight className="size-4" />
+              Ver os dados <ArrowRight className="size-4" />
             </Link>
           </div>
         </div>
@@ -100,9 +100,9 @@ export function CinematicIntro() {
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-[#a24632]">Painel público · Brasil + Maranhão</p>
-              <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] text-[#382326] sm:text-4xl">Explore os dados com contexto.</h2>
+              <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] text-[#382326] sm:text-4xl">O que mudou entre 2023 e 2025?</h2>
             </div>
-            <p className="max-w-md text-sm leading-6 text-[#736b66]">Consulte a série histórica, veja os registros por ano e confira as fontes usadas neste painel.</p>
+            <p className="max-w-md text-sm leading-6 text-[#736b66]">Comece pelo panorama do Brasil, depois veja o recorte do Maranhão. Em cada etapa, confira o período e a fonte antes de comparar.</p>
           </div>
           <div className="mt-10 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {destinations.map(({ title, copy, href, icon: Icon }) => (

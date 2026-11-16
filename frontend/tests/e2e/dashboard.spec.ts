@@ -7,8 +7,8 @@ const maData = {
   periodo: { inicio: 2023, fim: 2025 },
   dados: [
     { ano: 2023, uf: "MA", estado: "Maranhão", homicidios: 1767, feminicidios: 47, fonte: "FBSP, Anuário 2024", fonte_url: "https://example.org/2024", grupo_comparacao: "FBSP-2024" },
-    { ano: 2024, uf: "MA", estado: "Maranhão", homicidios: 1913, feminicidios: 69, fonte: "SSP-MA, balanço 2025", fonte_url: "https://example.org/ma-2025", grupo_comparacao: "SSP-MA-2025" },
-    { ano: 2025, uf: "MA", estado: "Maranhão", homicidios: 1814, feminicidios: 50, fonte: "SSP-MA, atualização 2026", fonte_url: "https://example.org/ma-2026", grupo_comparacao: "SSP-MA-2025" },
+    { ano: 2024, uf: "MA", estado: "Maranhão", homicidios: 1982, feminicidios: 69, fonte: "FBSP, Anuário 2026", fonte_url: "https://example.org/fbsp-2026", grupo_comparacao: "FBSP-2026" },
+    { ano: 2025, uf: "MA", estado: "Maranhão", homicidios: 1865, feminicidios: 51, fonte: "FBSP, Anuário 2026", fonte_url: "https://example.org/fbsp-2026", grupo_comparacao: "FBSP-2026" },
   ],
 };
 
@@ -24,11 +24,21 @@ const brData = {
   ],
 };
 
+const comparisonData = {
+  periodo: [2024, 2025],
+  fonte: "20º Anuário Brasileiro de Segurança Pública 2026 — FBSP",
+  dados: [
+    { uf: "MA", estado: "Maranhão", populacao_2025: 7018211, homicidios_2024: 1982, homicidios_2025: 1865, taxa_homicidios_2024: 28.3, taxa_homicidios_2025: 26.6, feminicidios_2024: 69, feminicidios_2025: 51, taxa_feminicidios_2024: 1.9, taxa_feminicidios_2025: 1.4 },
+    { uf: "BR", estado: "Brasil", populacao_2025: 213421037, homicidios_2024: 36440, homicidios_2025: 32914, taxa_homicidios_2024: 17.1, taxa_homicidios_2025: 15.4, feminicidios_2024: 1504, feminicidios_2025: 1571, taxa_feminicidios_2024: 1.4, taxa_feminicidios_2025: 1.4 },
+  ],
+};
+
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/series", (route) => route.fulfill({ json: maData }));
   await page.route("**/api/brasil/series", (route) => route.fulfill({ json: brData }));
+  await page.route("**/api/estados/comparacao", (route) => route.fulfill({ json: comparisonData }));
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Série histórica do Maranhão" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "E no Maranhão?" })).toBeVisible();
 });
 
 test("the comparison filter preserves 2023 as context and changes chart periods", async ({ page }) => {
@@ -49,7 +59,7 @@ test("the annual table switches between Brazil and Maranhão and exports the sel
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("violencia-brasil.csv");
   await dataSection.getByRole("button", { name: "Maranhão" }).click();
-  await expect(dataSection).toContainText("SSP-MA, atualização 2026");
+  await expect(dataSection).toContainText("FBSP, Anuário 2026");
 });
 
 test("mobile navigation and data cards remain available", async ({ page, isMobile }) => {

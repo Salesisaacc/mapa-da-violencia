@@ -16,6 +16,9 @@ import {
   FileSpreadsheet,
   HeartCrack,
   MapPin,
+  Search,
+  Share2,
+  Printer,
   Shield,
   TriangleAlert,
 } from "lucide-react";
@@ -53,8 +56,9 @@ type Row = {
 type MetricKey = "homicidios" | "feminicidios";
 type DataArea = "MA" | "BR";
 type PeriodView = "completa" | "comparavel";
+type UFRow = { uf: string; estado: string; populacao_2025: number; homicidios_2024: number; homicidios_2025: number; taxa_homicidios_2024: number; taxa_homicidios_2025: number; feminicidios_2024: number; feminicidios_2025: number; taxa_feminicidios_2024: number; taxa_feminicidios_2025: number };
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8001";
 const number = (value: number) => new Intl.NumberFormat("pt-BR").format(value);
 const percent = (value: number) =>
   `${value > 0 ? "+" : ""}${value.toFixed(1).replace(".", ",")}%`;
@@ -74,14 +78,6 @@ const sourceLinks = [
   {
     label: "Feminicídios em 2023 — FBSP",
     href: "https://publicacoes.forumseguranca.org.br/bitstreams/eca3a94f-2981-488c-af29-572a73c8a9bf/download",
-  },
-  {
-    label: "Balanço de homicídios e feminicídios em 2025 — SSP-MA",
-    href: "https://www.ssp.ma.gov.br/maranhao-reduz-indices-de-violencia-com-queda-nos-homicidios-feminicidios-latrocinios-e-roubos/",
-  },
-  {
-    label: "Atualização dos feminicídios registrados em 2025 — SSP-MA",
-    href: "https://www.ssp.ma.gov.br/maranhao-fortalece-seguranca-publica-com-investimentos-historicos-mais-de-35-mil-promocoes-e-centenas-de-obras-entregues-e-em-execucao/",
   },
   {
     label: "Dados parciais de feminicídio de janeiro a maio de 2026 — SSP-MA",
@@ -194,18 +190,24 @@ export default function Home() {
   const [metric, setMetric] = useState<MetricKey>("homicidios");
   const [dataArea, setDataArea] = useState<DataArea>("MA");
   const [periodView, setPeriodView] = useState<PeriodView>("completa");
+  const [ufRows, setUfRows] = useState<UFRow[]>([]);
+  const [selectedUF, setSelectedUF] = useState("MA");
+  const [search, setSearch] = useState("");
+  const [yearFilter, setYearFilter] = useState("todos");
+  const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
-    Promise.all([fetch(`${API}/api/series`), fetch(`${API}/api/brasil/series`)])
-      .then(async ([maResponse, brResponse]) => {
-        if (!maResponse.ok || !brResponse.ok) throw new Error("Falha ao consultar a API");
-        const [maData, brData] = await Promise.all([maResponse.json(), brResponse.json()]);
+    Promise.all([fetch(`${API}/api/series`), fetch(`${API}/api/brasil/series`), fetch(`${API}/api/estados/comparacao`)])
+      .then(async ([maResponse, brResponse, ufResponse]) => {
+        if (!maResponse.ok || !brResponse.ok || !ufResponse.ok) throw new Error("Falha ao consultar a API");
+        const [maData, brData, ufData] = await Promise.all([maResponse.json(), brResponse.json(), ufResponse.json()]);
         setRows(maData.dados);
         setBrRows(brData.dados);
+        setUfRows(ufData.dados);
       })
       .catch(() =>
         setError(
-          "Não foi possível conectar à API. Confirme se o FastAPI está rodando em localhost:8000.",
+          "Não foi possível conectar à API. Confirme se o FastAPI está rodando em 127.0.0.1:8001.",
         ),
       )
       .finally(() => setLoading(false));
@@ -234,7 +236,27 @@ export default function Home() {
     () => brRows.filter((row) => periodView === "completa" || row.ano >= 2024),
     [brRows, periodView],
   );
-  const tableRows = dataArea === "MA" ? rows : brRows;
+  const allTableRows = dataArea === "MA" ? rows : brRows;
+  const years = [...new Set(allTableRows.map((row) => row.ano))].sort((a,b) => b-a);
+  const tableRows = allTableRows.filter((row) => (yearFilter === "todos" || row.ano === Number(yearFilter)) && `${row.ano} ${row.estado} ${row.fonte} ${row.grupo_comparacao}`.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR")));
+  const chosenUF = ufRows.find((row) => row.uf === selectedUF);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("area") === "BR") setDataArea("BR");
+    if (params.get("indicador") === "feminicidios") setMetric("feminicidios");
+    if (params.get("periodo") === "comparavel") setPeriodView("comparavel");
+    if (params.get("ano")) setYearFilter(params.get("ano")!);
+    if (params.get("busca")) setSearch(params.get("busca")!);
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    params.set("area", dataArea); params.set("indicador", metric); params.set("periodo", periodView);
+    if (yearFilter !== "todos") params.set("ano", yearFilter);
+    if (search) params.set("busca", search);
+    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}${window.location.hash}`);
+  }, [dataArea, metric, periodView, yearFilter, search]);
   const tableState = dataArea === "MA" ? "Maranhão" : "Brasil";
 
   function downloadCsv() {
@@ -261,6 +283,13 @@ export default function Home() {
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  async function shareView() {
+    await navigator.clipboard.writeText(window.location.href);
+    setShareCopied(true); window.setTimeout(() => setShareCopied(false), 2200);
+  }
+
+  function printReport() { window.print(); }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -328,31 +357,6 @@ export default function Home() {
             <ChevronRight className="size-3.5" />
             <span className="font-medium text-foreground">Visão geral</span>
           </div>
-          <div className="ml-auto flex items-center gap-3">
-            <Badge role="status" aria-live="polite" variant="outline" className={`gap-1.5 border-0 ${error ? "bg-[#fae9e6] text-[#a13d30]" : "bg-[#eef5f0] text-[#2a674f]"}`}>
-              <span className={`size-1.5 rounded-full ${error ? "bg-[#86283a]" : "bg-[#bd7552]"}`} />
-              {error ? "API indisponível" : loading ? "Conectando" : "API online"}
-            </Badge>
-            <Button
-              variant="outline"
-              size="sm"
-              className="hidden gap-2 sm:inline-flex"
-              onClick={downloadCsv}
-              disabled={!rows.length}
-            >
-              <ArrowDownToLine className="size-4" /> Baixar CSV
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="sm:hidden"
-              aria-label="Baixar dados em CSV"
-              onClick={downloadCsv}
-              disabled={!rows.length}
-            >
-              <ArrowDownToLine className="size-4" />
-            </Button>
-          </div>
         </header>
 
         <nav className="flex gap-1 overflow-x-auto border-b border-border/70 bg-background px-4 py-2 lg:hidden" aria-label="Navegação da página">
@@ -375,11 +379,10 @@ export default function Home() {
             <div className="mt-4 flex flex-col items-center justify-center gap-5 text-center">
               <div className="w-full">
                 <h1 className="mx-auto max-w-3xl text-3xl font-semibold tracking-[-0.045em] text-[#382326] sm:text-4xl lg:text-[2.75rem]">
-                  Mapa da <span className="text-[#b84b3a]">Violência.</span>
+                  Homicídios e feminicídios no <span className="text-[#b84b3a]">Brasil e Maranhão</span>
                 </h1>
                 <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-[15px]">
-                  Consulte um panorama nacional e uma área dedicada aos registros do Maranhão.
-                  Acompanhe os números, períodos e fontes.
+                  Consulte os registros anuais, compare os estados por taxa e veja de onde vem cada dado.
                 </p>
               </div>
               <div className="flex items-center justify-center gap-2 pb-1 text-xs text-muted-foreground">
@@ -445,13 +448,19 @@ export default function Home() {
                 </div>
               </section>
 
+              <section id="comparacao" className="mt-12 scroll-mt-24">
+                <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><Badge className="border-0 bg-[#f5e7df] text-[#8b332f]">COMPARAÇÃO PADRONIZADA · FBSP</Badge><h2 className="mt-3 text-3xl font-medium tracking-[-0.04em] text-[#382326] sm:text-[2.1rem]">O contexto muda quando comparamos</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Esta seção usa somente a base do FBSP para comparar as UFs entre si, com taxas oficiais de 2025.</p></div><label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">Estado em destaque<select value={selectedUF} onChange={(event) => setSelectedUF(event.target.value)} className="h-10 rounded-xl border border-border bg-white px-3 text-sm text-foreground">{ufRows.filter((u) => u.uf !== "BR").map((u) => <option key={u.uf} value={u.uf}>{u.estado} ({u.uf})</option>)}</select></label></div>
+                {chosenUF && <div className="grid gap-4 md:grid-cols-3"><Card className="border-border/80"><CardContent className="p-5"><p className="text-xs uppercase tracking-wider text-muted-foreground">Homicídios · FBSP · 2025</p><p className="mt-2 text-3xl font-semibold text-[#a33b2f]">{number(chosenUF.homicidios_2025)}</p><p className="mt-1 text-sm text-muted-foreground">{chosenUF.taxa_homicidios_2025.toLocaleString("pt-BR")} por 100 mil habitantes</p></CardContent></Card><Card className="border-border/80"><CardContent className="p-5"><p className="text-xs uppercase tracking-wider text-muted-foreground">Feminicídios · FBSP · 2025</p><p className="mt-2 text-3xl font-semibold text-[#86283a]">{number(chosenUF.feminicidios_2025)}</p><p className="mt-1 text-sm text-muted-foreground">{chosenUF.taxa_feminicidios_2025.toLocaleString("pt-BR")} por 100 mil mulheres</p></CardContent></Card><Card className="border-border/80"><CardContent className="p-5"><p className="text-xs uppercase tracking-wider text-muted-foreground">População estimada · IBGE · 2025</p><p className="mt-2 text-3xl font-semibold">{number(chosenUF.populacao_2025)}</p><p className="mt-1 text-sm text-muted-foreground">Denominador das taxas de homicídio</p></CardContent></Card></div>}
+                <Card className="mt-4 border-border/80"><CardHeader><CardTitle className="text-base">Ranking de taxas de homicídio · 2025</CardTitle><CardDescription>FBSP · vítimas por 100 mil habitantes · escolha um estado acima ou no ranking</CardDescription></CardHeader><CardContent className="space-y-3">{[...ufRows].filter((u) => u.uf !== "BR").sort((a,b) => b.taxa_homicidios_2025-a.taxa_homicidios_2025).map((u,index) => <div key={u.uf} className="grid grid-cols-[34px_1fr_46px] items-center gap-3 text-sm"><span className="text-xs tabular-nums text-muted-foreground">{String(index+1).padStart(2,"0")}</span><button className="text-left" onClick={() => setSelectedUF(u.uf)}><div className="mb-1 flex justify-between gap-2"><span className={u.uf===selectedUF ? "font-bold text-primary" : "text-foreground"}>{u.estado}</span><span className="tabular-nums">{u.taxa_homicidios_2025.toLocaleString("pt-BR")}</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-[#c14d35]" style={{width:`${Math.max(3,u.taxa_homicidios_2025/35*100)}%`}} /></div></button><span className="text-xs font-semibold text-primary">{u.uf}</span></div>)}</CardContent><p className="px-6 pb-5 text-xs leading-5 text-muted-foreground">Fonte: FBSP, Anuário 2026 (Tabelas 03 e 21); população: IBGE 2025. Os totais de homicídios incluem feminicídios.</p></Card>
+              </section>
+
               <section id="brasil" className="mt-12 scroll-mt-24" aria-label="Série nacional do Brasil">
                 <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                  <div><Badge className="border-0 bg-[#f1e9e5] text-[#65434a]">BRASIL</Badge><h2 className="mt-3 text-3xl font-medium tracking-[-0.04em] text-[#382326] sm:text-[2.1rem]">Panorama nacional</h2><p className="mt-2 text-sm text-muted-foreground">Série nacional do FBSP · 2023–2025</p></div>
+                  <div><Badge className="border-0 bg-[#f1e9e5] text-[#65434a]">BRASIL</Badge><h2 className="mt-3 text-3xl font-medium tracking-[-0.04em] text-[#382326] sm:text-[2.1rem]">Panorama nacional</h2><p className="mt-2 text-sm text-muted-foreground">Vítimas registradas por ano · fonte: FBSP</p></div>
                   <span className="text-xs text-muted-foreground">Dados de homicídio incluem feminicídios</span>
                 </div>
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-white px-5 py-4 shadow-[0_2px_12px_rgba(65,38,32,.035)]">
-                  <p className="text-xs leading-5 text-muted-foreground">Escolha o intervalo. A série completa mantém 2023 como contexto; a comparação homogênea usa apenas 2024–2025.</p>
+                  <div className="max-w-2xl text-xs leading-5 text-muted-foreground"><p>Para comparar anos com o mesmo critério, selecione 2024–2025.</p><p className="mt-1 text-[#8b5b3e]">2023 aparece como contexto e vem de uma edição anterior do Anuário FBSP; não entra na comparação direta.</p></div>
                   <div className="flex gap-2" role="group" aria-label="Período dos gráficos do Brasil">
                     <Button size="sm" variant={periodView === "completa" ? "default" : "outline"} aria-pressed={periodView === "completa"} onClick={() => setPeriodView("completa")}>Série completa</Button>
                     <Button size="sm" variant={periodView === "comparavel" ? "default" : "outline"} aria-pressed={periodView === "comparavel"} onClick={() => setPeriodView("comparavel")}>Comparar 2024–2025</Button>
@@ -463,15 +472,15 @@ export default function Home() {
                     { title: "Feminicídios", field: "feminicidios" as const, color: "#86283a", unit: "vítimas" },
                   ].map((item) => (
                     <Card key={item.field} data-testid={`br-chart-${item.field}`} className="border-border/80 shadow-[0_4px_20px_rgba(65,38,32,.045)]">
-                      <CardHeader className="px-5 pb-1 pt-6 sm:px-7"><CardTitle className="text-lg font-medium">{item.title} · Brasil</CardTitle><CardDescription>Contagem anual de vítimas registradas</CardDescription></CardHeader>
-                      <CardContent className="px-4 pb-4 pt-3 sm:px-6"><AnnualChart rows={visibleBrazilRows} field={item.field} color={item.color} /><p className="border-t border-border/70 pt-3 text-xs text-muted-foreground">Fonte por ano na tabela · FBSP · contagens absolutas</p></CardContent>
+                      <CardHeader className="px-5 pb-1 pt-6 sm:px-7"><CardTitle className="text-lg font-medium">{item.title} · Brasil</CardTitle><CardDescription>Contagem absoluta de vítimas · unidade: registros por ano</CardDescription></CardHeader>
+                      <CardContent className="px-4 pb-4 pt-3 sm:px-6"><AnnualChart rows={visibleBrazilRows} field={item.field} color={item.color} /><p className="border-t border-border/70 pt-3 text-xs text-muted-foreground">Fonte: FBSP · edição indicada para cada ano na tabela abaixo. Homicídios dolosos incluem feminicídios.</p><p className="mt-3 rounded-xl bg-[#fbf5ef] p-3 text-sm leading-6 text-[#66534d]">Em {visibleBrazilRows.at(-1)?.ano ?? "—"}, foram registrados {number(visibleBrazilRows.at(-1)?.[item.field] ?? 0)} {item.title.toLowerCase()} no Brasil. Contagens não são taxas nem representam risco individual.</p></CardContent>
                     </Card>
                   ))}
                 </div>
               </section>
 
               <section id="serie" className="mt-14 scroll-mt-24">
-                <div className="mb-5"><Badge className="border-0 bg-[#f5e7df] text-[#8b332f]">MARANHÃO · RECORTE ESTADUAL</Badge><h2 className="mt-3 text-3xl font-medium tracking-[-0.04em] text-[#382326] sm:text-[2.1rem]">Série histórica do Maranhão</h2><p className="mt-2 text-sm text-muted-foreground">Indicadores estaduais apresentados separadamente do panorama nacional.</p></div>
+                <div className="mb-5"><Badge className="border-0 bg-[#f5e7df] text-[#8b332f]">MARANHÃO · RECORTE ESTADUAL</Badge><h2 className="mt-3 text-3xl font-medium tracking-[-0.04em] text-[#382326] sm:text-[2.1rem]">E no Maranhão?</h2><p className="mt-2 text-sm text-muted-foreground">Registros anuais no estado · fonte: FBSP · unidade: vítimas registradas.</p></div>
                 <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(260px,0.75fr)]">
                 <Card className="overflow-hidden border-border/80 shadow-sm">
                   <CardHeader className="flex flex-col gap-4 border-b border-border/70 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -546,9 +555,10 @@ export default function Home() {
                       </ResponsiveContainer>
                     </div>
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
-                      <span>Fontes por ano na tabela · 2023 é contexto de outra série</span>
-                      <span>Contagens absolutas · não são taxas</span>
+                      <span>Fonte: FBSP · 2023 é contexto de edição anterior; comparação direta em 2024–2025.</span>
+                      <span>Contagem de vítimas · não é taxa</span>
                     </div>
+                    <p className="mt-3 rounded-xl bg-[#fbf5ef] p-3 text-sm leading-6 text-[#66534d]">Leitura: {metricMeta.title} em {chartRows.at(-1)?.ano ?? "—"}: {number(chartRows.at(-1)?.[metric] ?? 0)} registros na série do Maranhão. Compare apenas anos do mesmo grupo metodológico.</p>
                   </CardContent>
                 </Card>
 
@@ -632,6 +642,8 @@ export default function Home() {
                       </CardDescription>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                      <label className="relative"><span className="sr-only">Buscar nos dados</span><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar" className="h-9 w-32 rounded-lg border border-border bg-white pl-9 pr-2 text-xs sm:w-40"/></label>
+                      <label className="sr-only" htmlFor="year-filter">Filtrar por ano</label><select id="year-filter" value={yearFilter} onChange={(event) => setYearFilter(event.target.value)} className="h-9 rounded-lg border border-border bg-white px-2 text-xs"><option value="todos">Todos os anos</option>{years.map((year) => <option key={year} value={year}>{year}</option>)}</select>
                       <div className="flex rounded-xl bg-muted p-1" role="group" aria-label="Área da tabela">
                         <Button size="sm" variant={dataArea === "MA" ? "default" : "ghost"} aria-pressed={dataArea === "MA"} onClick={() => setDataArea("MA")}>Maranhão</Button>
                         <Button size="sm" variant={dataArea === "BR" ? "default" : "ghost"} aria-pressed={dataArea === "BR"} onClick={() => setDataArea("BR")}>Brasil</Button>
@@ -639,6 +651,8 @@ export default function Home() {
                       <Button variant="outline" size="sm" className="gap-2 self-start sm:self-auto" onClick={downloadCsv} disabled={!tableRows.length}>
                         <ArrowDownToLine className="size-4" /> Exportar CSV
                       </Button>
+                      <Button variant="outline" size="sm" className="gap-2" onClick={printReport}><Printer className="size-4"/>PDF</Button>
+                      <Button variant="outline" size="sm" className="gap-2" onClick={shareView}><Share2 className="size-4"/>{shareCopied ? "Link copiado" : "Compartilhar"}</Button>
                     </div>
                   </CardHeader>
                   <CardContent className="px-0 pb-3">
@@ -699,7 +713,7 @@ export default function Home() {
                     <div>
                       <h2 className="text-sm font-semibold">Como interpretar estes números</h2>
                       <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                        O painel mantém duas áreas: Brasil (FBSP) e Maranhão (série estadual). Para o Brasil, 2023 vem do Anuário 2025 e 2024–2025 do Anuário 2026; 2023 é de uma edição anterior e não entra na comparação anual mais recente. No Maranhão, 2023 vem do FBSP e 2024–2025 da SSP-MA; a variação estadual compara apenas 2024 e 2025. Homicídios dolosos incluem feminicídios nas contagens do FBSP: as categorias não devem ser somadas. Os valores são contagens, não taxas populacionais.
+                        Os dados de 2024 e 2025 vêm do mesmo Anuário do FBSP e formam a comparação direta. 2023 foi mantido para dar contexto, mas usa edição anterior e não deve ser lido como parte da mesma série comparável. As taxas por estado usam estimativas populacionais do IBGE para 2025. Na classificação do FBSP, feminicídios já estão incluídos nos homicídios dolosos — não some as duas categorias. Contagem absoluta e taxa são medidas diferentes.
                       </p>
                       <div className="mt-4 rounded-xl border border-[#e9dcc9] bg-white/80 p-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -739,6 +753,11 @@ export default function Home() {
               </section>
             </>
           )}
+
+          <section id="guia" className="mt-10 grid gap-5 lg:grid-cols-2">
+            <Card className="border-border/80"><CardHeader><CardTitle className="flex items-center gap-2 text-base"><BookOpenText className="size-4 text-primary"/>Glossário rápido</CardTitle><CardDescription>Termos usados no painel</CardDescription></CardHeader><CardContent className="grid gap-4 sm:grid-cols-2">{[["Homicídio doloso","Morte intencional classificada como homicídio; na série FBSP, inclui feminicídios."],["Feminicídio","Homicídio de mulher motivado por violência doméstica/familiar ou menosprezo/discriminação à condição de mulher."],["Taxa por 100 mil","Número de registros dividido pela população de referência e multiplicado por 100.000."],["Série comparável","Anos construídos com fonte e critérios compatíveis para permitir comparação direta."]].map(([term,desc])=><div key={term}><h3 className="text-sm font-semibold">{term}</h3><p className="mt-1 text-xs leading-5 text-muted-foreground">{desc}</p></div>)}</CardContent></Card>
+            <Card className="border-border/80"><CardHeader><CardTitle className="flex items-center gap-2 text-base"><Activity className="size-4 text-primary"/>Por que fiz este projeto?</CardTitle><CardDescription>Uma apresentação pessoal do trabalho</CardDescription></CardHeader><CardContent><p className="text-sm leading-6 text-muted-foreground">Escolhi trabalhar com este tema para entender como dados públicos podem ajudar a dimensionar a violência no Brasil e no Maranhão. Ao construir o painel, aprendi que um número sozinho não conta a história toda: é preciso olhar para a fonte, o período e o critério usado antes de comparar.</p><p className="mt-3 text-sm leading-6 text-muted-foreground">Também organizei uma forma de consultar os dados por região e ano, com gráficos, tabela e links para as publicações originais. O painel é um trabalho educativo; os números não descrevem casos individuais nem substituem as estatísticas oficiais.</p><ol className="mt-5 space-y-3 border-l border-border pl-4 text-xs text-muted-foreground"><li><strong className="text-foreground">2026 · dados anuais</strong><br/>Anuário FBSP com dados comparáveis de 2024–2025 e estimativas populacionais IBGE 2025.</li><li><strong className="text-foreground">2026 · recorte parcial</strong><br/>Dados SSP-MA de feminicídios de janeiro a maio ficam separados dos totais anuais.</li><li><strong className="text-foreground">2023 · contexto histórico</strong><br/>Mantido para referência, com edição e grupo de comparação indicados na tabela.</li></ol></CardContent></Card>
+          </section>
 
           <footer className="mt-9 flex flex-col justify-between gap-3 border-t border-border/80 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center">
             <span className="font-semibold tracking-wide text-foreground">MAPA DA VIOLÊNCIA <span className="font-normal text-muted-foreground">· painel de dados públicos</span></span>

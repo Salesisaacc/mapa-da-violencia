@@ -1,38 +1,68 @@
-# Painel de Violência — Brasil e Maranhão
+# Mapa da Violência — Brasil e Maranhão
 
-Projeto acadêmico de ponta a ponta: frontend em Next.js com shadcn/ui e Tailwind CSS 4, API em FastAPI e bases CSV locais. O painel apresenta duas áreas independentes: panorama nacional do Brasil e recorte estadual exclusivo do Maranhão.
+Painel acadêmico para explorar dados públicos de homicídios dolosos e feminicídios. O projeto combina uma API em **FastAPI**, uma interface em **Next.js** e arquivos **CSV** versionados junto ao código.
 
-## Fontes e dados
+> **Fonte dos totais anuais:** o painel usa o Fórum Brasileiro de Segurança Pública (FBSP) para o Brasil e para o Maranhão. Assim, os dados de 2024 e 2025 usam a mesma publicação e podem ser comparados entre si. As taxas por estado usam as estimativas populacionais de 2025 do IBGE.
 
-- [Balanço anual de 2025 — SSP-MA](https://www.ssp.ma.gov.br/maranhao-reduz-indices-de-violencia-com-queda-nos-homicidios-feminicidios-latrocinios-e-roubos/): homicídios no Maranhão caíram de 1.913 em 2024 para 1.814 em 2025; feminicídios passaram de 69 para 51 no balanço inicial.
-- [Atualização da SSP-MA publicada em maio de 2026](https://www.ssp.ma.gov.br/maranhao-fortalece-seguranca-publica-com-investimentos-historicos-mais-de-35-mil-promocoes-e-centenas-de-obras-entregues-e-em-execucao/): revisa os feminicídios de 2025 para 50 registros.
-- [Recorte parcial de feminicídios, janeiro a maio de 2026 — SSP-MA](https://www.ssp.ma.gov.br/feminicidios-caem-333-no-maranhao-e-reforcam-avancos-das-politicas-de-protecao-as-mulheres/): 16 registros em 2026 contra 24 no mesmo período de 2025; este dado parcial aparece separado e não entra na série anual.
-- [20º Anuário Brasileiro de Segurança Pública 2026 — FBSP](https://forumseguranca.org.br/wp-content/uploads/2026/07/anuario-2026.pdf): série nacional atualizada para homicídios dolosos e feminicídios de 2024 e 2025; registra 32.914 vítimas de homicídio doloso e 1.571 vítimas de feminicídio em 2025.
-- [19º Anuário Brasileiro de Segurança Pública 2025 — FBSP](https://forumseguranca.org.br/wp-content/uploads/2025/07/anuario-2025.pdf): série nacional de 2023 usada como ponto anterior; a tabela nacional de feminicídios do Anuário 2026 fornece a série histórica revisada, incluindo 2023.
+## O que o painel oferece
 
-Os arquivos `backend/data/violencia_ma.csv` e `backend/data/violencia_brasil.csv` mantêm as áreas separadas e guardam, em cada linha, a fonte, o link para a publicação e o grupo de comparação. Para o Brasil, 2023 usa o Anuário 2025 e 2024–2025 usam a edição 2026; para o Maranhão, 2023 usa o FBSP e 2024–2025 a SSP-MA. Use **Série completa** para manter 2023 como contexto ou **Comparar 2024–2025** para comparar anos da mesma série. A tabela permite alternar Brasil/Maranhão e exportar a seleção, inclusive os metadados da fonte.
+- Panorama separado para Brasil e Maranhão, com séries históricas e gráficos.
+- Comparação das 27 unidades da federação por taxa de homicídios e feminicídios.
+- Filtros por indicador, período e ano; busca na tabela e compartilhamento da visualização filtrada.
+- Exportação dos dados em CSV e impressão/salvamento do painel em PDF pelo navegador.
+- Fontes, notas metodológicas, glossário e contexto em linguagem simples.
+- API documentada automaticamente pelo Swagger UI.
 
-No FBSP, homicídios dolosos incluem feminicídios, portanto essas categorias não devem ser somadas. O dado parcial estadual de feminicídios de janeiro a maio de 2026 fica separado da série anual. Contagens absolutas não são taxas populacionais e não permitem comparar territórios de tamanhos diferentes sem denominadores populacionais.
+## Dados e metodologia
+
+Os arquivos CSV ficam em `backend/data/`:
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `violencia_ma.csv` | Maranhão, série anual 2023–2025 |
+| `violencia_brasil.csv` | Brasil, série anual 2023–2025 |
+| `violencia_ufs_fbsp.csv` | Brasil e 27 UFs, contagens e taxas de 2024–2025 |
+
+Os CSVs registram a fonte e o grupo de comparação em cada linha. Em 2024 e 2025, os números anuais do Brasil e do Maranhão vêm do **20º Anuário Brasileiro de Segurança Pública (FBSP, 2026)**. Para 2023, são mantidos dados de edições anteriores do FBSP como contexto; o painel sinaliza que a comparação anual homogênea é 2024–2025.
+
+As taxas de homicídios são calculadas por 100 mil habitantes; as taxas de feminicídios, por 100 mil mulheres, conforme as tabelas do FBSP. O denominador populacional vem das [Estimativas da População 2025 do IBGE](https://ftp.ibge.gov.br/Estimativas_de_Populacao/Estimativas_2025/). Homicídios dolosos incluem feminicídios na classificação do FBSP: **não some essas duas categorias**. Contagens absolutas não são taxas e não medem o risco individual.
+
+O recorte parcial de feminicídios do Maranhão de janeiro a maio de 2026 é divulgado separadamente pela SSP-MA. Ele não é somado nem incorporado aos totais anuais do FBSP.
+
+### Fontes principais
+
+- [20º Anuário Brasileiro de Segurança Pública 2026 — FBSP](https://forumseguranca.org.br/wp-content/uploads/2026/07/anuario-2026.pdf): dados de 2024–2025 e comparação entre UFs.
+- [19º Anuário Brasileiro de Segurança Pública 2025 — FBSP](https://forumseguranca.org.br/wp-content/uploads/2025/07/anuario-2025.pdf): dados nacionais de 2023.
+- [Anuário Brasileiro de Segurança Pública 2024 — FBSP](https://forumseguranca.org.br/wp-content/uploads/2024/07/anuario-2024.pdf): referência histórica para o Maranhão em 2023.
+- [Estimativas da População 2025 — IBGE](https://ftp.ibge.gov.br/Estimativas_de_Populacao/Estimativas_2025/): denominadores usados nas taxas.
+- [Dados parciais de feminicídio, janeiro a maio de 2026 — SSP-MA](https://www.ssp.ma.gov.br/feminicidios-caem-333-no-maranhao-e-reforcam-avancos-das-politicas-de-protecao-as-mulheres/): recorte parcial exibido à parte.
+
+## Tecnologias
+
+- **Frontend:** Next.js 16, React, TypeScript, Tailwind CSS, shadcn/ui, Recharts, GSAP e Lenis.
+- **Backend:** Python, FastAPI e Uvicorn.
+- **Dados:** CSV local, lido e validado pela API.
+- **Verificação:** pytest e Playwright.
 
 ## Executar localmente
 
-### API
+Requisitos: Python 3.10 ou superior, Node.js compatível com Next.js 16 e pnpm.
+
+### 1. Iniciar a API
+
+No PowerShell, a partir da raiz do repositório:
 
 ```powershell
 cd backend
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn main:app --reload --port 8001
 ```
 
-API Maranhão: `http://localhost:8000/api/series` · API Brasil: `http://localhost:8000/api/brasil/series` · documentação interativa: `http://localhost:8000/docs`.
+### 2. Iniciar o frontend
 
-As respostas das rotas de série incluem território, período disponível, data de revisão e notas metodológicas. A API valida anos, contagens e referências antes de disponibilizar os CSVs. Em produção, defina `CORS_ORIGINS` como uma lista de origens separadas por vírgula (por exemplo, `https://painel.exemplo.com`).
-
-### Frontend
-
-Em outro terminal (com Node.js e pnpm instalados):
+Abra outro terminal na raiz do repositório:
 
 ```powershell
 cd frontend
@@ -40,42 +70,55 @@ pnpm install
 pnpm dev
 ```
 
-Abra `http://localhost:3000`. Para mudar o endereço da API, defina `NEXT_PUBLIC_API_URL` antes de iniciar o frontend.
+Abra [http://localhost:3000](http://localhost:3000). O frontend consulta a API em `http://127.0.0.1:8001`. Para usar outro endereço, defina `NEXT_PUBLIC_API_URL` antes de iniciar o Next.js. Em produção, configure também `CORS_ORIGINS` no backend com a origem do frontend, por exemplo `https://painel.exemplo.com`.
 
-Os componentes de interface ficam em `frontend/components/ui/`; `frontend/components.json` guarda as configurações do shadcn/ui. A página principal usa esses componentes locais e Tailwind para montar o painel.
+### Nome e apresentação nos buscadores
 
-### Verificações automatizadas
+O título, a descrição e os termos de busca do site ficam em `frontend/app/layout.tsx`. O projeto usa o nome **Mapa da Violência: Homicídios e Feminicídios no Brasil e Maranhão** e inclui cartões de compartilhamento para redes sociais. O Google só consegue indexar uma versão publicada em um endereço público; `localhost` e o preview local não aparecem nos resultados. Depois de publicar, solicite a indexação do domínio pelo Google Search Console.
 
-Com a API parada, rode os testes unitários no diretório `backend`:
+## API
+
+Com a API em execução, acesse a documentação interativa em [http://localhost:8001/docs](http://localhost:8001/docs).
+
+| Método e rota | Retorno |
+| --- | --- |
+| `GET /api/health` | Estado da API e quantidade de bases CSV |
+| `GET /api/series` | Série anual do Maranhão e metadados de fonte |
+| `GET /api/brasil/series` | Série anual do Brasil e metadados de fonte |
+| `GET /api/estados/comparacao` | Contagens e taxas por UF em 2024–2025, mais fontes e metodologia |
+| `GET /api/series/{ano}` | Registro do Maranhão para o ano solicitado; retorna 404 se não houver dado |
+
+## Verificações
+
+Para executar os testes da API:
 
 ```powershell
 cd backend
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Os testes de navegador iniciam o Next.js e simulam respostas das rotas, para verificar filtros, tabelas, exportação e layout móvel:
+Para compilar e executar os testes de navegador:
 
 ```powershell
 cd frontend
-pnpm install
+pnpm build
 pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Também é possível conferir a compilação de produção com `pnpm build`.
-O GitHub Actions executa os testes da API, o build do frontend e os testes de navegador em pushes e pull requests para `main`.
+## Estrutura do projeto
 
-### Movimento e ferramentas de desenvolvimento
+```text
+backend/
+  data/                 Bases CSV
+  main.py               Rotas e validação da API
+  tests/                Testes da API
+frontend/
+  app/                  Página, estilos e introdução do painel
+  components/ui/        Componentes de interface
+  tests/e2e/            Testes de navegador
+```
 
-- `frontend/CLAUDE.md` registra as regras de movimento: Lenis controla o scroll e GSAP anima o herói. A seção seguinte usa cartões estáticos de navegação para chegar aos dados, à série histórica e à metodologia.
-- `frontend/.codex/config.toml` aponta o projeto para o servidor remoto do Context7. Reinicie ou abra uma nova sessão do Codex na pasta `frontend` para carregar o servidor.
-- Playwright está como dependência de desenvolvimento do frontend. O Chromium foi baixado dentro de `node_modules`; no PowerShell, rode `$env:PLAYWRIGHT_BROWSERS_PATH='0'` antes de comandos Playwright.
-- Strix está isolado em `tools/strix/.venv` para não misturar suas dependências com a API. Execute `tools/strix/.venv/Scripts/strix.exe --version`. Um pentest exige Docker ativo e uma chave de LLM configurada; nenhum scan foi iniciado.
-- O herói usa um clipe de vigília com velas do [Pexels](https://www.pexels.com/video/people-holding-a-lighted-candles-on-the-street-4766262/), em referência à memória das vítimas, com camadas de contraste para manter a leitura do título.
+## Limites de interpretação
 
-## Rotas
-
-- `GET /api/health` — status da API.
-- `GET /api/series` — metadados e série completa.
-- `GET /api/brasil/series` — série nacional do Brasil, separada da série estadual.
-- `GET /api/series/{ano}` — observação anual, HTTP 404 para ano indisponível.
+Este projeto organiza e apresenta dados publicados por fontes oficiais e de pesquisa; não substitui essas publicações. Diferenças de classificação, revisão e cobertura podem afetar as séries. Consulte as notas e a fonte indicada junto aos dados antes de comparar períodos ou territórios.
