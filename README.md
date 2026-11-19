@@ -15,7 +15,7 @@ Painel acadêmico para explorar dados públicos de homicídios dolosos e feminic
 
 ## Dados e metodologia
 
-Os arquivos CSV ficam em `backend/data/`:
+Os CSVs preparados para consulta ficam em `data/processed/`:
 
 | Arquivo | Conteúdo |
 | --- | --- |
@@ -23,7 +23,7 @@ Os arquivos CSV ficam em `backend/data/`:
 | `violencia_brasil.csv` | Brasil, série anual 2023–2025 |
 | `violencia_ufs_fbsp.csv` | Brasil e 27 UFs, contagens e taxas de 2024–2025 |
 
-Os CSVs registram a fonte e o grupo de comparação em cada linha. Em 2024 e 2025, os números anuais do Brasil e do Maranhão vêm do **20º Anuário Brasileiro de Segurança Pública (FBSP, 2026)**. Para 2023, são mantidos dados de edições anteriores do FBSP como contexto; o painel sinaliza que a comparação anual homogênea é 2024–2025.
+Os CSVs registram a fonte e o grupo de comparação em cada linha. Em 2024 e 2025, os números anuais do Brasil e do Maranhão vêm do **20º Anuário Brasileiro de Segurança Pública (FBSP, 2026)**. Para 2023, são mantidos dados de edições anteriores do FBSP como contexto; o painel sinaliza que a comparação anual homogênea é 2024–2025. Os arquivos são a fonte de dados do projeto; não há PostgreSQL nem coleta automatizada nesta versão.
 
 As taxas de homicídios são calculadas por 100 mil habitantes; as taxas de feminicídios, por 100 mil mulheres, conforme as tabelas do FBSP. O denominador populacional vem das [Estimativas da População 2025 do IBGE](https://ftp.ibge.gov.br/Estimativas_de_Populacao/Estimativas_2025/). Homicídios dolosos incluem feminicídios na classificação do FBSP: **não some essas duas categorias**. Contagens absolutas não são taxas e não medem o risco individual.
 
@@ -48,16 +48,14 @@ O recorte parcial de feminicídios do Maranhão de janeiro a maio de 2026 é div
 
 Requisitos: Python 3.10 ou superior, Node.js compatível com Next.js 16 e pnpm.
 
-### 1. Iniciar a API
+### 1. Preparar o ambiente Python e iniciar a API
 
 No PowerShell, a partir da raiz do repositório:
 
 ```powershell
-cd backend
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8001
+py -m venv backend\.venv
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+backend\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --port 8001
 ```
 
 ### 2. Iniciar o frontend
@@ -90,11 +88,16 @@ Com a API em execução, acesse a documentação interativa em [http://localhost
 
 ## Verificações
 
+Para validar os três arquivos CSV sem abrir o painel:
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\validar_bases.py
+```
+
 Para executar os testes da API:
 
 ```powershell
-cd backend
-.venv\Scripts\python.exe -m pytest -q
+backend\.venv\Scripts\python.exe -m pytest tests\unit -q
 ```
 
 Para compilar e executar os testes de navegador:
@@ -109,15 +112,26 @@ pnpm test:e2e
 ## Estrutura do projeto
 
 ```text
+data/
+  processed/            CSVs preparados e versionados
 backend/
-  data/                 Bases CSV
-  main.py               Rotas e validação da API
-  tests/                Testes da API
+  app/                  Aplicação e rotas FastAPI
+  requirements.txt      Dependências Python
 frontend/
-  app/                  Página, estilos e introdução do painel
-  components/ui/        Componentes de interface
-  tests/e2e/            Testes de navegador
+  app/                  Páginas, estilos e introdução
+  components/ui/        Componentes de interface reutilizáveis
+  playwright.config.ts  Configuração dos testes de navegador
+tests/
+  unit/                 Testes da API e validação dos dados
+  e2e/                  Testes do fluxo pela interface
+docs/                    Arquitetura e metodologia
+scripts/                 Utilitários de validação local
+.github/workflows/       Verificações automáticas no GitHub
 ```
+
+O fluxo é: CSVs em `data/processed/` → API em `backend/app/` → interface em `frontend/`. Como a fonte escolhida para o trabalho é CSV, pastas de coleta automatizada, banco relacional e migrações SQL não fazem parte desta versão.
+
+Consulte também [a arquitetura](docs/arquitetura.md) e [fontes e metodologia](docs/fontes-e-metodologia.md).
 
 ## Limites de interpretação
 

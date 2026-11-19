@@ -6,7 +6,8 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-DATA_DIR = Path(__file__).parent / "data"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = PROJECT_ROOT / "data" / "processed"
 PATH = DATA_DIR / "violencia_ma.csv"
 BRAZIL_PATH = DATA_DIR / "violencia_brasil.csv"
 UF_COMPARISON_PATH = DATA_DIR / "violencia_ufs_fbsp.csv"

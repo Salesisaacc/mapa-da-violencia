@@ -3,7 +3,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from main import BRAZIL_PATH, PATH, app, read_data
+from backend.app.main import BRAZIL_PATH, PATH, app, read_data
 
 client = TestClient(app)
 

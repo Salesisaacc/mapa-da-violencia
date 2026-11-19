@@ -17,7 +17,8 @@ backend/.env.*
 
 # Python
 backend/.venv/
-backend/__pycache__/
+**/__pycache__/
+**/.pytest_cache/
 **/*.py[cod]
 
 # Security tooling virtual environment
