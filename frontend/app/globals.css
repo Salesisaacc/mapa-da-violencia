@@ -80,3 +80,40 @@ h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; }
   section, article, .metric-card { break-inside: avoid; box-shadow: none !important; }
   a { color: #111 !important; text-decoration: none !important; }
 }
+
+/* Paleta verde do painel. */
+:root {
+  --background: #f3f5f3;
+  --foreground: #19251f;
+  --card: #ffffff;
+  --card-foreground: #19251f;
+  --popover: #ffffff;
+  --popover-foreground: #19251f;
+  --primary: #235a4b;
+  --primary-foreground: #ffffff;
+  --secondary: #e9efeb;
+  --secondary-foreground: #285b4d;
+  --muted: #edf1ee;
+  --muted-foreground: #68746d;
+  --accent: #e7f0eb;
+  --accent-foreground: #285b4d;
+  --border: #dce4df;
+  --input: #dce4df;
+  --ring: #4f8f77;
+}
+body { font-family: Inter, "Segoe UI", ui-sans-serif, system-ui, sans-serif; }
+.sidebar { background: #142d28 !important; border-right-color: rgba(255,255,255,.08); }
+.sidebar .nav-link-active { background: #26483e; box-shadow: inset 2px 0 #d6a459; }
+.metric-card { box-shadow: 0 6px 24px rgba(28,55,44,.045); }
+.metric-card::before { background: linear-gradient(180deg,#44836d,#d59b55); }
+main [data-slot="card"] { box-shadow: 0 4px 20px rgba(27,52,41,.035); }
+main table thead { background: #f2f6f3 !important; }
+main table tbody tr:hover { background: #f2f7f4 !important; }
+main select, main input { border-color: #d8e1db !important; }
+::selection { background: #cfe3d8; color: #173c31; }
+:where(a,button,[tabindex="0"]):focus-visible { outline-color: #4f8f77; }
+main h1, main h2, main [class*="text-[#382326]"] { color: #1b4236 !important; }
+main [class*="text-[#b84b3a]"], main [class*="text-[#8b332f]"], main [class*="text-[#a33b2f]"], main [class*="text-[#9b4033]"] { color: #2b725c !important; }
+main [class*="bg-[#f5e7df]"], main [class*="bg-[#fae8df]"], main [class*="bg-[#fbf5ef]"], main [class*="bg-[#faf5f0]"] { background-color: #e7f0eb !important; }
+main [class*="border-[#efd2cc]"], main [class*="border-[#efd9ce]"] { border-color: #d2e2d8 !important; }
+main [class*="bg-[#fff8f6]"] { background-color: #f4f8f5 !important; }
