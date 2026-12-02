@@ -754,8 +754,7 @@ export default function Home() {
             </>
           )}
 
-          <section id="guia" className="mt-10 grid gap-5 lg:grid-cols-2">
-            <Card className="border-border/80"><CardHeader><CardTitle className="flex items-center gap-2 text-base"><BookOpenText className="size-4 text-primary"/>Glossário rápido</CardTitle><CardDescription>Termos usados no painel</CardDescription></CardHeader><CardContent className="grid gap-4 sm:grid-cols-2">{[["Homicídio doloso","Morte intencional classificada como homicídio; na série FBSP, inclui feminicídios."],["Feminicídio","Homicídio de mulher motivado por violência doméstica/familiar ou menosprezo/discriminação à condição de mulher."],["Taxa por 100 mil","Número de registros dividido pela população de referência e multiplicado por 100.000."],["Série comparável","Anos construídos com fonte e critérios compatíveis para permitir comparação direta."]].map(([term,desc])=><div key={term}><h3 className="text-sm font-semibold">{term}</h3><p className="mt-1 text-xs leading-5 text-muted-foreground">{desc}</p></div>)}</CardContent></Card>
+          <section id="sobre-projeto" className="mt-10 max-w-3xl">
             <Card className="border-border/80"><CardHeader><CardTitle className="flex items-center gap-2 text-base"><Activity className="size-4 text-primary"/>Por que fiz este projeto?</CardTitle><CardDescription>Uma apresentação pessoal do trabalho</CardDescription></CardHeader><CardContent><p className="text-sm leading-6 text-muted-foreground">Escolhi trabalhar com este tema para entender como dados públicos podem ajudar a dimensionar a violência no Brasil e no Maranhão. Ao construir o painel, aprendi que um número sozinho não conta a história toda: é preciso olhar para a fonte, o período e o critério usado antes de comparar.</p><p className="mt-3 text-sm leading-6 text-muted-foreground">Também organizei uma forma de consultar os dados por região e ano, com gráficos, tabela e links para as publicações originais. O painel é um trabalho educativo; os números não descrevem casos individuais nem substituem as estatísticas oficiais.</p><ol className="mt-5 space-y-3 border-l border-border pl-4 text-xs text-muted-foreground"><li><strong className="text-foreground">2026 · dados anuais</strong><br/>Anuário FBSP com dados comparáveis de 2024–2025 e estimativas populacionais IBGE 2025.</li><li><strong className="text-foreground">2026 · recorte parcial</strong><br/>Dados SSP-MA de feminicídios de janeiro a maio ficam separados dos totais anuais.</li><li><strong className="text-foreground">2023 · contexto histórico</strong><br/>Mantido para referência, com edição e grupo de comparação indicados na tabela.</li></ol></CardContent></Card>
           </section>
 
@@ -769,3 +768,4 @@ export default function Home() {
     </div>
   );
 }
+
