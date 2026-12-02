@@ -219,7 +219,7 @@ export default function Home() {
     metric === "homicidios"
       ? {
           title: "Homicídios",
-          color: "#c14d35",
+          color: "#3a9470",
           description: "Ocorrências registradas por ano",
         }
       : {
@@ -468,7 +468,7 @@ export default function Home() {
                 </div>
                 <div className="grid gap-5 xl:grid-cols-2">
                   {[
-                    { title: "Homicídios dolosos", field: "homicidios" as const, color: "#c14d35", unit: "vítimas" },
+                    { title: "Homicídios dolosos", field: "homicidios" as const, color: "#3a9470", unit: "vítimas" },
                     { title: "Feminicídios", field: "feminicidios" as const, color: "#86283a", unit: "vítimas" },
                   ].map((item) => (
                     <Card key={item.field} data-testid={`br-chart-${item.field}`} className="border-border/80 shadow-[0_4px_20px_rgba(65,38,32,.045)]">
@@ -581,7 +581,7 @@ export default function Home() {
                           label: "Homicídios",
                           before: previous?.homicidios,
                           after: latest?.homicidios,
-                          color: "#c14d35",
+                          color: "#3a9470",
                         },
                         {
                           label: "Feminicídio",
@@ -768,4 +768,3 @@ export default function Home() {
     </div>
   );
 }
-
