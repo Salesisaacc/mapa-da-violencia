@@ -10,7 +10,7 @@ Painel acadêmico para explorar dados públicos de homicídios dolosos e feminic
 - Comparação das 27 unidades da federação por taxa de homicídios e feminicídios.
 - Filtros por indicador, período e ano; busca na tabela e compartilhamento da visualização filtrada.
 - Exportação dos dados em CSV e impressão/salvamento do painel em PDF pelo navegador.
-- Fontes, notas metodológicas, glossário e contexto em linguagem simples.
+- Fontes, notas metodológicas e contexto em linguagem simples.
 - API documentada automaticamente pelo Swagger UI.
 
 ## Dados e metodologia
@@ -73,6 +73,12 @@ Abra [http://localhost:3000](http://localhost:3000). O frontend consulta a API e
 ### Nome e apresentação nos buscadores
 
 O título, a descrição e os termos de busca do site ficam em `frontend/app/layout.tsx`. O projeto usa o nome **Mapa da Violência: Homicídios e Feminicídios no Brasil e Maranhão** e inclui cartões de compartilhamento para redes sociais. O Google só consegue indexar uma versão publicada em um endereço público; `localhost` e o preview local não aparecem nos resultados. Depois de publicar, solicite a indexação do domínio pelo Google Search Console.
+
+## Publicar o site
+
+O arquivo `render.yaml` configura os dois serviços do projeto no Render: a API FastAPI e o frontend Next.js. Para publicar, crie um **Blueprint** no Render, conecte este repositório e aplique o plano gratuito. O endereço público de cada serviço é criado pelo Render; o frontend recebe automaticamente o endereço externo da API. A API é somente leitura e usa CSVs versionados no repositório.
+
+No plano gratuito, os serviços podem entrar em repouso após um período sem acessos; a primeira abertura depois disso pode demorar enquanto a API inicia. Para aparecer na Busca Google, o site precisa estar publicado e acessível. Depois do deploy, cadastre o endereço público no [Google Search Console](https://search.google.com/search-console/about) e solicite a indexação.
 
 ## API
 
