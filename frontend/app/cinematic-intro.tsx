@@ -102,7 +102,6 @@ export function CinematicIntro() {
               <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-[#a24632]">Painel público · Brasil + Maranhão</p>
               <h2 className="mt-4 text-3xl font-semibold tracking-[-.045em] text-[#382326] sm:text-4xl">O que mudou entre 2023 e 2025?</h2>
             </div>
-            <p className="max-w-md text-sm leading-6 text-[#736b66]">Comece pelo panorama do Brasil, depois veja o recorte do Maranhão. Em cada etapa, confira o período e a fonte antes de comparar.</p>
           </div>
           <div className="mt-10 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {destinations.map(({ title, copy, href, icon: Icon }) => (
