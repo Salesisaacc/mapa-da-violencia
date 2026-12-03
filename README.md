@@ -76,9 +76,12 @@ O título, a descrição e os termos de busca do site ficam em `frontend/app/lay
 
 ## Publicar o site
 
-O arquivo `render.yaml` configura os dois serviços do projeto no Render: a API FastAPI e o frontend Next.js. Para publicar, crie um **Blueprint** no Render, conecte este repositório e aplique o plano gratuito. O endereço público de cada serviço é criado pelo Render; o frontend recebe automaticamente o endereço externo da API. A API é somente leitura e usa CSVs versionados no repositório.
+**Site:** [Mapa da Violência](https://mapa-da-violencia-to31.onrender.com)  
+**API:** [Documentação interativa](https://mapa-da-violencia-api-6wcm.onrender.com/docs)
 
-No plano gratuito, os serviços podem entrar em repouso após um período sem acessos; a primeira abertura depois disso pode demorar enquanto a API inicia. Para aparecer na Busca Google, o site precisa estar publicado e acessível. Depois do deploy, cadastre o endereço público no [Google Search Console](https://search.google.com/search-console/about) e solicite a indexação.
+O arquivo `render.yaml` configura os dois serviços no Render: API FastAPI e frontend Next.js. O frontend recebe automaticamente o endereço externo da API. Ambos os serviços estão no plano gratuito; após períodos sem acesso, a primeira abertura pode demorar enquanto a API volta do repouso.
+
+Para usar um domínio próprio, configure-o nas opções de domínio personalizado do Render e atualize o endereço no Google Search Console. O endereço público do Render já pode ser compartilhado e aberto no navegador.
 
 ## API
 
